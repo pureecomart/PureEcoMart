@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ vendor.business_name }} — Verified PureEcoMart Store{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 space-y-8">
+  <div class="bg-forest-900 text-white rounded-3xl p-7 sm:p-10 flex flex-wrap items-center justify-between gap-6">
+    <div class="max-w-2xl space-y-2">
+      <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">✓ Verified {{ vendor.get_vendor_type_display }}</span>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold">{{ vendor.business_name }}</h1>
+      <p class="text-sm text-emerald-100/90 leading-relaxed">{{ vendor.story }}</p>
+      <div class="text-xs text-emerald-200 pt-1">📍 {{ vendor.district }}, {{ vendor.state }} • {{ vendor.farmers_count }} Direct Farmers • {{ vendor.get_organic_cert_type_display }}</div>
+    </div>
+    {% if vendor.fssai_number %}
+      <div class="bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-xs">
+        <div class="text-emerald-200">FSSAI Registered</div>
+        <div class="font-mono font-bold text-white">{{ vendor.fssai_number }}</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    {% for product in products %}
+      {% include "partials/product_card.html" with product=product %}
+    {% empty %}
+      <p class="text-sm text-stone-500 col-span-full">No live products yet from this collective.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

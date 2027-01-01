@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My Orders & Tracking | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="font-display text-3xl font-bold text-stone-900">My Orders &amp; Courier Tracking</h1>
+    <a href="{% url 'storefront:shop' %}" class="px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-bold hover:bg-forest-700">Shop More Organic</a>
+  </div>
+
+  {% for o in orders %}
+    <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
+      <div class="bg-cream px-5 py-3.5 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap gap-5">
+          <div><span class="text-stone-500 block">Order ID</span><strong class="font-mono text-forest-900">{{ o.order_number }}</strong></div>
+          <div><span class="text-stone-500 block">Placed On</span><strong class="text-stone-800">{{ o.created_at|date:"d M Y" }}</strong></div>
+          <div><span class="text-stone-500 block">Total (COD)</span><strong class="text-stone-900">₹{{ o.grand_total|floatformat:0|intcomma }}</strong></div>
+          <div><span class="text-stone-500 block">Ship To</span><strong class="text-stone-800">{{ o.ship_city }} ({{ o.ship_pincode }})</strong></div>
+        </div>
+        <a href="{% url 'orders:order_detail' o.order_number %}" class="px-3.5 py-1.5 rounded-lg bg-forest-800 text-white font-bold hover:bg-forest-700">Track Details →</a>
+      </div>
+
+      <div class="p-5 space-y-4">
+        {% for vo in o.vendor_orders.all %}
+          <div class="flex flex-wrap items-start justify-between gap-4 {% if not forloop.last %}pb-4 border-b border-stone-100{% endif %}">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full font-bold
+                  {% if vo.status == 'delivered' %}bg-emerald-100 text-emerald-800
+                  {% elif vo.status == 'cancelled' or vo.status == 'rto' %}bg-rose-100 text-rose-800
+                  {% else %}bg-amber-100 text-amber-900{% endif %}">
+                  {{ vo.get_status_display }}
+                </span>
+                <span class="text-stone-500">From <strong>{{ vo.vendor.business_name }}</strong></span>
+                {% if vo.awb_number %}
+                  <span class="font-mono text-forest-800 bg-forest-50 px-2 py-0.5 rounded">AWB: {{ vo.awb_number }}</span>
+                {% endif %}
+              </div>
+              <div class="text-sm font-semibold text-stone-900">
+                {% for item in vo.items.all %}
+                  {{ item.quantity }}× {{ item.product_name }} ({{ item.unit_label }}){% if not forloop.last %}, {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            <div class="text-right text-xs text-stone-500">
+              <div class="font-bold text-stone-800">₹{{ vo.subtotal|floatformat:0|intcomma }}</div>
+              {% if vo.estimated_delivery_date and vo.status != 'delivered' %}
+                Est. {{ vo.estimated_delivery_date|date:"d M" }}
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="bg-white rounded-3xl border border-stone-200 p-14 text-center">
+      <div class="text-4xl mb-3">📦</div>
+      <h2 class="font-bold text-lg text-stone-900">No orders placed yet</h2>
+      <a href="{% url 'storefront:shop' %}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-forest-800 text-white text-sm font-bold">Browse Organic Staples</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

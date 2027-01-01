@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ share.title }} | PureEcoMart Workspace{% endblock %}
+
+{% block extra_head %}
+<style>
+  body:has(.pem-share-page) header,
+  body:has(.pem-share-page) footer { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pem-share-page min-h-screen bg-[#101923] text-white px-4 sm:px-8 py-8">
+  <div class="mx-auto max-w-5xl">
+    <div class="flex items-center justify-between">
+      <a href="{% url 'storefront:project_workspace' %}" class="text-sm font-semibold text-slate-300 hover:text-white">← New workspace</a>
+      <a href="{% url 'storefront:home' %}" class="text-sm font-semibold text-slate-300 hover:text-white">Back to PureEcoMart</a>
+    </div>
+
+    <div class="mt-10 grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+      <main class="rounded-[24px] border border-white/10 bg-[#111c28] p-5 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-[0.16em] text-[#d1b76b]">Project package</div>
+            <h1 class="mt-2 text-2xl sm:text-3xl font-black">{{ share.title }}</h1>
+          </div>
+          <span class="rounded-full border border-[#d1b76b]/30 bg-[#d1b76b]/10 px-3 py-1.5 text-xs font-bold text-[#e5d39b]">Share ready</span>
+        </div>
+
+        {% if share.message %}
+          <p class="mt-5 rounded-[12px] border border-white/10 bg-white/[0.035] px-4 py-3 text-sm leading-6 text-slate-300">{{ share.message }}</p>
+        {% endif %}
+
+        <div class="mt-7 border-t border-white/10 pt-5">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-sm font-bold">Included files</h2>
+            <span class="text-xs text-slate-400">{{ share.files.count }} file{{ share.files.count|pluralize }}</span>
+          </div>
+          <div class="space-y-2">
+            {% for project_file in share.files.all %}
+              <div class="flex items-center justify-between gap-3 rounded-[12px] border border-white/10 bg-white/[0.035] px-4 py-3">
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-semibold text-slate-100">{{ project_file.original_name }}</div>
+                  <div class="mt-0.5 text-xs text-slate-400">{{ project_file.size_bytes|filesizeformat }}</div>
+                </div>
+                <a href="{% url 'storefront:project_file_download' share.public_id project_file.id %}" class="shrink-0 rounded-[8px] border border-white/15 px-3 py-2 text-xs font-bold text-slate-100 hover:bg-white/[0.08]">Download</a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </main>
+
+      <aside class="rounded-[24px] border border-white/10 bg-[#172630] p-5">
+        <h2 class="text-sm font-bold">Share this project</h2>
+        <p class="mt-2 text-xs leading-5 text-slate-400">Anyone with this link can open and download the included files.</p>
+        <input id="projectShareUrl" readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'storefront:project_share' share.public_id %}" class="mt-4 !rounded-[10px] !border-white/10 !bg-white/[0.06] !text-xs !text-slate-200" />
+        <button type="button" data-copy-project-link class="mt-3 w-full rounded-[10px] bg-[#d1b76b] px-4 py-2.5 text-sm font-extrabold text-[#17372e] hover:bg-[#e6cc82]">Copy project link</button>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelector("[data-copy-project-link]").addEventListener("click", async (event) => {
+    const input = document.getElementById("projectShareUrl");
+    try {
+      await navigator.clipboard.writeText(input.value);
+      event.currentTarget.textContent = "Link copied";
+      setTimeout(() => { event.currentTarget.textContent = "Copy project link"; }, 1800);
+    } catch (_) {
+      input.select();
+      document.execCommand("copy");
+      event.currentTarget.textContent = "Link copied";
+    }
+  });
+</script>
+{% endblock %}

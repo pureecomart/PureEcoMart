@@ -1,0 +1,26 @@
+<div id="product-grid">
+  {% if query %}
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <p class="text-sm text-stone-600">
+        Showing verified organic matches for "<span class="font-semibold text-forest-800">{{ query }}</span>"
+      </p>
+    </div>
+  {% endif %}
+
+  {% if products %}
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-4 sm:gap-5">
+      {% for product in products %}
+        {% include "partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white rounded-2xl border border-stone-200 p-12 text-center">
+      <div class="text-4xl mb-3">🌱</div>
+      <h3 class="font-bold text-lg text-stone-900">No organic products matched your filters</h3>
+      <p class="text-sm text-stone-500 mt-1">Try clearing filters or browse all farm-direct essentials.</p>
+      <a href="{% url 'storefront:shop' %}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-forest-800 text-white text-sm font-semibold hover:bg-forest-700">
+        Clear All Filters
+      </a>
+    </div>
+  {% endif %}
+</div>

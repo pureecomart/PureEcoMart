@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My Profile | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10 space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="font-display text-3xl font-bold text-stone-900">Namaste, {{ user.display_name }}</h1>
+      <p class="text-sm text-stone-500">{{ user.email }} • {{ user.get_role_display }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'orders:my_orders' %}" class="px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-bold hover:bg-forest-700">My Orders</a>
+      <a href="{% url 'accounts:addresses' %}" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-xs font-bold hover:bg-stone-50">Addresses ({{ address_count }})</a>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <form method="post" class="bg-white rounded-3xl border border-stone-200 p-6 space-y-4">
+      {% csrf_token %}
+      <h2 class="font-bold text-stone-900">Personal Details</h2>
+      {% for field in form %}
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="text-xs text-rose-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-sm font-bold">Save Changes</button>
+    </form>
+
+    <div class="md:col-span-2 bg-white rounded-3xl border border-stone-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-stone-900">Recent Orders</h2>
+        <a href="{% url 'orders:my_orders' %}" class="text-xs font-bold text-forest-800 hover:underline">View All →</a>
+      </div>
+      {% for o in recent_orders %}
+        <a href="{% url 'orders:order_detail' o.order_number %}" class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-stone-200 hover:border-forest-400 transition">
+          <div>
+            <div class="font-mono font-bold text-sm text-forest-900">{{ o.order_number }}</div>
+            <div class="text-xs text-stone-500">{{ o.created_at|date:"d M Y" }} • {{ o.ship_city }}, {{ o.ship_state }}</div>
+          </div>
+          <div class="text-right">
+            <div class="font-extrabold text-sm text-stone-900">₹{{ o.grand_total|floatformat:0 }}</div>
+            <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold">{{ o.overall_status_label }}</span>
+          </div>
+        </a>
+      {% empty %}
+        <p class="text-sm text-stone-500">No orders yet. <a href="{% url 'storefront:shop' %}" class="font-bold text-forest-800 hover:underline">Start shopping pure organics →</a></p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Checkout (Cash on Delivery) | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 sm:py-10">
+  <h1 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 mb-6">Checkout — Pan-India Delivery</h1>
+
+  <form method="post" class="grid lg:grid-cols-12 gap-8 items-start">
+    {% csrf_token %}
+    <div class="lg:col-span-8 space-y-6">
+      <!-- 1. Delivery Address -->
+      <section class="bg-white rounded-3xl border border-stone-200 p-6 space-y-4">
+        <h2 class="font-bold text-lg text-stone-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-forest-800 text-white text-xs font-bold flex items-center justify-center">1</span>
+          Select Delivery Address
+        </h2>
+
+        {% if addresses %}
+          <div class="space-y-3">
+            {% for a in addresses %}
+              <label class="flex items-start gap-3 p-4 rounded-2xl border border-stone-200 hover:border-forest-600 cursor-pointer transition">
+                <input type="radio" name="address_id" value="{{ a.id }}" {% if default_addr and a.id == default_addr.id %}checked{% endif %} class="mt-1" />
+                <div class="text-sm">
+                  <div class="font-bold text-stone-900">{{ a.full_name }} <span class="text-xs font-normal text-stone-500">({{ a.phone }})</span></div>
+                  <div class="text-stone-600">{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}</div>
+                  <div class="text-stone-600">{{ a.city }}, {{ a.state }} — <strong>{{ a.pincode }}</strong></div>
+                </div>
+              </label>
+            {% endfor %}
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-dashed border-stone-300 cursor-pointer text-sm font-semibold text-forest-800">
+              <input type="radio" name="address_id" value="new" id="newAddrRadio" />
+              + Add a new delivery address
+            </label>
+          </div>
+        {% else %}
+          <input type="hidden" name="address_id" value="new" />
+        {% endif %}
+
+        <div id="newAddrFields" class="{% if addresses %}hidden{% endif %} grid sm:grid-cols-2 gap-3 pt-3 border-t border-stone-100">
+          {% for field in address_form %}
+            {% if field.name != 'is_default' %}
+              <div class="{% if field.name == 'line1' or field.name == 'line2' %}sm:col-span-2{% endif %}">
+                <label class="block text-xs font-bold text-stone-600 mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="text-xs text-rose-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- 2. Multi-Vendor Shipment Preview -->
+      <section class="bg-white rounded-3xl border border-stone-200 p-6 space-y-4">
+        <h2 class="font-bold text-lg text-stone-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-forest-800 text-white text-xs font-bold flex items-center justify-center">2</span>
+          Farm-Direct Shipments ({{ vendor_groups|length }})
+        </h2>
+        <p class="text-xs text-stone-500">PureEcoMart manages pickup directly from each partner farmer/FPO via Shiprocket, Delhivery, Blue Dart, or DTDC.</p>
+        <div class="space-y-3">
+          {% for vendor, items in vendor_groups %}
+            <div class="p-4 rounded-2xl bg-cream border border-stone-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <strong class="text-forest-900">🚚 Shipment {{ forloop.counter }} — {{ vendor.business_name }}</strong>
+                <span class="text-stone-500">Pickup: {{ vendor.district }}, {{ vendor.state }} ({{ vendor.pincode }})</span>
+              </div>
+              {% for ci in items %}
+                <div class="flex justify-between text-sm text-stone-700">
+                  <span>{{ ci.quantity }}× {{ ci.product.name }} ({{ ci.product.unit_label }})</span>
+                  <span class="font-bold">₹{{ ci.line_total|floatformat:0|intcomma }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- 3. Payment Method (COD Active, Online Ready for Phase 2) -->
+      <section class="bg-white rounded-3xl border border-stone-200 p-6 space-y-4">
+        <h2 class="font-bold text-lg text-stone-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-forest-800 text-white text-xs font-bold flex items-center justify-center">3</span>
+          Payment Method
+        </h2>
+        <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-forest-800 bg-forest-50/70 cursor-pointer">
+          <input type="radio" name="payment_method" value="cod" checked class="mt-1" />
+          <div class="text-sm">
+            <div class="font-extrabold text-forest-950">Cash on Delivery (COD) — Active &amp; Free</div>
+            <p class="text-xs text-stone-600 mt-0.5">Pay securely in cash when the PureEcoMart courier partner delivers your organic parcel to your doorstep.</p>
+          </div>
+        </label>
+        <div class="p-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50 text-xs text-stone-500 flex items-center justify-between">
+          <div>
+            <strong class="text-stone-700 block">UPI / Credit &amp; Debit Cards / Net Banking (Razorpay)</strong>
+            Launching in Phase 2 once payment gateway KYC onboarding completes.
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-stone-200 text-stone-600 font-bold text-[10px] shrink-0">Coming Soon</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Delivery Note (Optional)</label>
+          <input type="text" name="customer_notes" placeholder="e.g. Call before delivery / leave with security" />
+        </div>
+      </section>
+    </div>
+
+    <!-- Order Summary Sidebar -->
+    <aside class="lg:col-span-4 bg-white rounded-3xl border border-stone-200 p-6 space-y-4 lg:sticky lg:top-28 shadow-sm">
+      <h2 class="font-bold text-base text-stone-900 border-b border-stone-100 pb-3">Final Summary</h2>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between text-stone-600"><span>Items ({{ summary.item_count }})</span><span>₹{{ summary.subtotal|floatformat:0|intcomma }}</span></div>
+        {% if summary.discount_amount > 0 %}
+          <div class="flex justify-between text-emerald-700 font-semibold"><span>Coupon ({{ summary.applied_coupon.code }})</span><span>− ₹{{ summary.discount_amount|floatformat:0|intcomma }}</span></div>
+        {% endif %}
+        <div class="flex justify-between text-stone-600"><span>Pan-India Courier</span><span>{% if summary.shipping_fee == 0 %}<strong class="text-emerald-700">FREE</strong>{% else %}₹{{ summary.shipping_fee|floatformat:0 }}{% endif %}</span></div>
+        <div class="flex justify-between text-stone-600"><span>COD Handling</span><span class="text-emerald-700 font-semibold">FREE</span></div>
+      </div>
+      <div class="border-t border-stone-200 pt-3 flex justify-between items-baseline">
+        <span class="font-bold text-stone-900">Amount to Pay</span>
+        <span class="text-2xl font-extrabold text-stone-900">₹{{ summary.grand_total|floatformat:0|intcomma }}</span>
+      </div>
+      <button type="submit" class="w-full py-3.5 rounded-[8px] bg-[#bd6a4b] hover:bg-[#a95c40] text-white font-extrabold text-sm shadow-sm transition">
+        Confirm Order (Cash on Delivery)
+      </button>
+      <p class="text-[11px] text-center text-stone-500">100% Organic Verified • Fresh Batch Guarantee</p>
+    </aside>
+  </form>
+</div>
+<script>
+document.querySelectorAll('input[name="address_id"]').forEach((r) => {
+  r.addEventListener('change', () => {
+    const box = document.getElementById('newAddrFields');
+    if (box) box.classList.toggle('hidden', r.value !== 'new');
+  });
+});
+</script>
+{% endblock %}

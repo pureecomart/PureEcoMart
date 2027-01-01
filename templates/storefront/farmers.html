@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Our Farmers & FPO Collectives | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 space-y-10">
+  <div class="max-w-2xl">
+    <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Zero Dealers • 100% Verified</span>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold text-stone-900 mt-1">Meet Our Direct Farmers &amp; FPOs</h1>
+    <p class="text-sm sm:text-base text-stone-600 mt-2">Every collective on PureEcoMart passes document verification before listing. Starting from Tamil Nadu's iconic organic belts — expanding across India.</p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    {% for v in vendors %}
+      <div class="eco-card p-6 flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-forest-800 text-amber-300 font-display font-bold text-xl flex items-center justify-center shrink-0">
+              {{ v.business_name|slice:":1" }}
+            </div>
+            <div>
+              <h2 class="font-bold text-lg text-stone-900">{{ v.business_name }}</h2>
+              <div class="text-xs text-stone-500">{{ v.get_vendor_type_display }} • 📍 {{ v.district }}, {{ v.state }}</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold shrink-0">✓ Approved</span>
+        </div>
+        <p class="text-sm text-stone-700 leading-relaxed">{{ v.story }}</p>
+        <div class="grid grid-cols-3 gap-2 text-center bg-cream rounded-xl p-3 text-xs">
+          <div>
+            <div class="font-extrabold text-forest-900 text-base">{{ v.farmers_count }}</div>
+            <div class="text-stone-500">Farmers</div>
+          </div>
+          <div>
+            <div class="font-bold text-stone-900 truncate">{{ v.get_organic_cert_type_display }}</div>
+            <div class="text-stone-500">Verification</div>
+          </div>
+          <div>
+            <div class="font-mono font-bold text-stone-800">{{ v.pincode }}</div>
+            <div class="text-stone-500">Pickup Hub</div>
+          </div>
+        </div>
+        <a href="{% url 'vendors:public_store' v.slug %}" class="mt-auto self-start px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold transition">
+          View Their Organic Products →
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Order Confirmed — {{ order.order_number }} | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+  <div class="bg-white rounded-3xl border border-emerald-200 p-8 sm:p-10 text-center shadow-sm space-y-5">
+    <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 text-3xl flex items-center justify-center">✓</div>
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Order Confirmed (Cash on Delivery)</span>
+      <h1 class="font-display text-3xl font-bold text-stone-900 mt-1">Thank You for Supporting Direct Farmers!</h1>
+      <p class="text-sm text-stone-600 mt-2">Order ID: <strong class="font-mono text-forest-900">{{ order.order_number }}</strong> • Payable on Delivery: <strong>₹{{ order.grand_total|floatformat:0|intcomma }}</strong></p>
+    </div>
+
+    <div class="text-left bg-cream rounded-2xl p-5 space-y-3 text-sm border border-stone-200">
+      <div class="font-bold text-stone-900">What happens next?</div>
+      <div class="text-xs text-stone-600 space-y-1.5">
+        <div>1. Our partner Tamil Nadu / Indian FPO confirms batch freshness &amp; packs your order tamper-proof.</div>
+        <div>2. PureEcoMart schedules pickup via <strong>Shiprocket / Delhivery / Blue Dart / DTDC</strong> and updates your AWB tracking ID.</div>
+        <div>3. Pay <strong>₹{{ order.grand_total|floatformat:0|intcomma }}</strong> in cash when delivered to <strong>{{ order.ship_city }}, {{ order.ship_state }} ({{ order.ship_pincode }})</strong>.</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="{% url 'orders:order_detail' order.order_number %}" class="px-6 py-3 rounded-xl bg-forest-800 hover:bg-forest-700 text-white font-bold text-sm">Track Order Status →</a>
+      <a href="{% url 'storefront:shop' %}" class="px-6 py-3 rounded-xl border border-stone-300 text-stone-800 hover:bg-stone-50 font-bold text-sm">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

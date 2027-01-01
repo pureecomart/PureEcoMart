@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Offers & Launch Coupons | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 space-y-12">
+  <div class="rounded-3xl bg-gradient-to-r from-forest-950 via-forest-800 to-karupatti p-8 sm:p-12 text-white">
+    <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-xs font-bold uppercase tracking-wider">★ PureEcoMart Launch Specials</span>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mt-3">Pure Organic Deals &amp; Coupon Codes</h1>
+    <p class="text-emerald-100 mt-2 max-w-xl text-sm sm:text-base">Copy any code below and apply it inside your cart. Enjoy free Pan-India shipping on orders above ₹{{ free_shipping_threshold }} with Cash on Delivery!</p>
+  </div>
+
+  <section>
+    <h2 class="font-display text-2xl font-bold text-stone-900 mb-5">Active Coupon Codes</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for c in coupons %}
+        <div class="bg-white rounded-2xl border-2 border-dashed border-amber-300 p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-extrabold text-xl text-forest-900">{{ c.code }}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold">Active</span>
+            </div>
+            <p class="text-sm text-stone-700 mt-2">{{ c.description }}</p>
+            <div class="text-xs text-stone-500 mt-1">Min. order: ₹{{ c.min_order_amount|floatformat:0 }} • Valid till {{ c.valid_until|date:"d M Y" }}</div>
+          </div>
+          <button type="button" data-copy-code="{{ c.code }}" class="self-start px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold transition">
+            Copy Code
+          </button>
+        </div>
+      {% empty %}
+        <p class="text-sm text-stone-500">No active coupon codes right now.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if deal_products %}
+    <section>
+      <h2 class="font-display text-2xl font-bold text-stone-900 mb-5">Today's Harvest Deals</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {% for product in deal_products %}
+          {% include "partials/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section>
+    <h2 class="font-display text-2xl font-bold text-stone-900 mb-5">Highest Discounts Right Now</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {% for product in discounted_products %}
+        {% include "partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

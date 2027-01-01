@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Create Account | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12">
+  <div class="bg-white rounded-3xl border border-stone-200 p-8 shadow-sm">
+    <h1 class="font-display text-2xl sm:text-3xl font-bold text-stone-900">Join PureEcoMart</h1>
+    <p class="text-sm text-stone-500 mt-1">Shop 100% natural, farm-direct organics with Cash on Delivery Pan-India.</p>
+
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+      {% for field in form %}
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="text-xs text-rose-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+          {% if field.help_text and not field.errors %}<p class="text-[11px] text-stone-400 mt-1">{{ field.help_text|safe }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="w-full py-3 rounded-xl bg-forest-800 hover:bg-forest-700 text-white font-bold text-sm transition">
+        Create My Account
+      </button>
+    </form>
+
+    <p class="text-xs text-stone-600 text-center mt-5">
+      Already have an account? <a href="{% url 'accounts:login' %}" class="font-bold text-forest-800 hover:underline">Sign In</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}PureEcoMart.com — 100% Natural &amp; Organic Marketplace | Direct from Farmers{% endblock %}
+
+{% block content %}
+<div class="pem-home mx-auto pb-6">
+
+  <!-- 1. Full-width seasonal hero -->
+  <section class="relative overflow-hidden bg-[#12372d]">
+    <div class="relative h-[300px] sm:h-[380px] lg:h-[480px]">
+      {% for banner in banners %}
+        <div data-hero-slide class="hero-slide absolute inset-0 {% if forloop.first %}opacity-100 pointer-events-auto{% else %}opacity-0 pointer-events-none{% endif %}">
+          {% if banner.image %}
+            <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="w-full h-full object-cover object-center" />
+          {% endif %}
+          <!-- Soft left dark scrim for crisp headline legibility -->
+          <div class="absolute inset-0 bg-gradient-to-r from-[#12372d]/92 via-[#12372d]/55 to-transparent"></div>
+          <!-- Warm fade above the storefront canvas -->
+          <div class="absolute inset-x-0 bottom-0 h-44 amz-hero-fade pointer-events-none"></div>
+
+          <div class="absolute inset-0 px-8 sm:px-14 lg:px-20 flex items-start pt-8 sm:pt-12 lg:pt-16">
+            <div class="max-w-lg text-white">
+              <span class="inline-block px-2.5 py-1 rounded-full bg-[#dda647] text-[#17372e] text-[11px] font-extrabold uppercase tracking-wider mb-2.5">
+                {{ banner.badge_text }}
+              </span>
+              <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.1] tracking-tight drop-shadow">
+                {{ banner.title }}
+              </h1>
+              <p class="hidden sm:block mt-2.5 text-sm text-stone-100 max-w-md leading-snug drop-shadow">
+                {{ banner.subtitle }}
+              </p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <a href="{{ banner.cta_url }}" class="px-5 py-2 amz-btn-yellow text-xs sm:text-sm shadow">
+                  {{ banner.cta_text }}
+                </a>
+                <a href="{% url 'storefront:offers' %}" class="px-4 py-2 rounded-full bg-white/95 hover:bg-white text-[#0f1111] text-xs sm:text-sm font-semibold shadow">
+                  Today's Deals
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+
+      {% if banners.count > 1 %}
+        <button data-hero-prev type="button" aria-label="Previous" class="absolute left-0 top-0 h-[62%] w-10 sm:w-14 flex items-center justify-center text-white/90 hover:text-white text-4xl sm:text-5xl font-light focus:outline-none focus:ring-2 focus:ring-white/80">‹</button>
+        <button data-hero-next type="button" aria-label="Next" class="absolute right-0 top-0 h-[62%] w-10 sm:w-14 flex items-center justify-center text-white/90 hover:text-white text-4xl sm:text-5xl font-light focus:outline-none focus:ring-2 focus:ring-white/80">›</button>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 2. Farm-direct category card grid -->
+  <section class="relative z-10 px-3 sm:px-5 -mt-12 sm:-mt-28 lg:-mt-44 space-y-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+      <!-- Card 1: 2x2 Quad Grid — Wood-Pressed Oils & Kitchen -->
+      <div class="amz-card p-4 sm:p-5 flex flex-col">
+        <h2 class="text-[19px] font-bold text-[#17372e] leading-snug mb-3">Pressed close to the source</h2>
+        <div class="grid grid-cols-2 gap-3 flex-1">
+          {% for p in featured_products|slice:":4" %}
+            <a href="{% url 'storefront:product_detail' p.slug %}" class="group block">
+              <div class="aspect-square bg-[#f7f8f8] overflow-hidden">
+                {% with img=p.primary_image %}
+                  {% if img %}<img src="{{ img.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />{% endif %}
+                {% endwith %}
+              </div>
+              <div class="text-[11px] text-[#0f1111] font-medium mt-1 line-clamp-1 group-hover:text-[#c7511f]">{{ p.name|truncatewords:3 }}</div>
+            </a>
+          {% endfor %}
+        </div>
+        <a href="{% url 'storefront:category' 'wood-pressed-oils' %}" class="amz-link text-[13px] font-medium mt-3 inline-block">Explore all oils</a>
+      </div>
+
+      <!-- Card 2: 2x2 Quad Grid — Pure Sweeteners, Tea & Honey -->
+      <div class="amz-card p-4 sm:p-5 flex flex-col">
+        <h2 class="text-[19px] font-bold text-[#17372e] leading-snug mb-3">Pantry traditions, gently sourced</h2>
+        <div class="grid grid-cols-2 gap-3 flex-1">
+          {% for p in featured_products|slice:"5:9" %}
+            <a href="{% url 'storefront:product_detail' p.slug %}" class="group block">
+              <div class="aspect-square bg-[#f7f8f8] overflow-hidden">
+                {% with img=p.primary_image %}
+                  {% if img %}<img src="{{ img.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />{% endif %}
+                {% endwith %}
+              </div>
+              <div class="text-[11px] text-[#0f1111] font-medium mt-1 line-clamp-1 group-hover:text-[#c7511f]">{{ p.name|truncatewords:3 }}</div>
+            </a>
+          {% endfor %}
+        </div>
+        <a href="{% url 'storefront:shop' %}" class="amz-link text-[13px] font-medium mt-3 inline-block">See more pure staples</a>
+      </div>
+
+      <!-- Card 3: Single Feature Deal Card -->
+      {% with hero_deal=deal_products.0 %}
+      <div class="amz-card p-4 sm:p-5 flex flex-col">
+        <h2 class="text-[19px] font-bold text-[#17372e] leading-snug mb-3">Today's harvest find</h2>
+        {% if hero_deal %}
+          <a href="{% url 'storefront:product_detail' hero_deal.slug %}" class="group flex-1 flex flex-col">
+            <div class="aspect-square bg-[#f7f8f8] overflow-hidden">
+              {% with img=hero_deal.primary_image %}
+                {% if img %}<img src="{{ img.image.url }}" alt="{{ hero_deal.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />{% endif %}
+              {% endwith %}
+            </div>
+            <div class="flex items-center gap-2 mt-2.5">
+              <span class="px-2.5 py-1 bg-[#dcefe3] border border-[#8db89a] text-[#23533b] text-[11px] font-bold rounded-[6px]">{{ hero_deal.discount_percent }}% less</span>
+              <span class="text-[11px] font-bold text-[#23533b]">Farm harvest saving</span>
+            </div>
+            <div class="text-xs text-[#0f1111] font-medium mt-1 line-clamp-1">{{ hero_deal.name }}</div>
+          </a>
+        {% endif %}
+        <a href="{% url 'storefront:offers' %}" class="amz-link text-[13px] font-medium mt-3 inline-block">See all deals</a>
+      </div>
+      {% endwith %}
+
+      <!-- Card 4: Customer welcome and seller promotion -->
+      <div class="flex flex-col gap-4">
+        <div class="amz-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+          {% if user.is_authenticated %}
+            <div>
+              <h2 class="text-[19px] font-bold text-[#0f1111] leading-snug">Hello, {{ user.display_name }}</h2>
+              <p class="text-xs text-stone-600 mt-1">Cash on Delivery Pan-India on verified farm-direct orders.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <a href="{% url 'orders:my_orders' %}" class="py-2 text-center amz-btn-yellow">Your Orders</a>
+              <a href="{% url 'storefront:wishlist' %}" class="py-2 text-center rounded-full border border-stone-300 hover:bg-stone-50 font-semibold">Wish List</a>
+            </div>
+          {% else %}
+            <div>
+              <h2 class="text-[19px] font-bold text-[#0f1111] leading-snug">Sign in for the best experience</h2>
+            </div>
+            <a href="{% url 'accounts:login' %}" class="w-full py-2 text-center amz-btn-yellow text-[13px] shadow-sm">
+              Sign in securely
+            </a>
+            <p class="text-[11px] text-center text-stone-600">
+              New here? <a href="{% url 'accounts:signup' %}" class="amz-link font-semibold">Create account</a>
+            </p>
+          {% endif %}
+        </div>
+
+        <div class="amz-card p-4 flex-1 flex flex-col justify-between gap-2 bg-gradient-to-br from-[#17372e] to-[#2b5b4b] text-white">
+          <div>
+            <span class="px-2.5 py-1 rounded-full bg-[#dda647] text-[#17372e] text-[10px] font-extrabold uppercase">Farmers &amp; FPOs</span>
+            <h3 class="text-base font-bold leading-snug mt-2">Sell on PureEcoMart</h3>
+            <p class="text-xs text-emerald-100 mt-1"><strong>0% commission</strong> on your first 100 orders. Pan-India pickup managed by us.</p>
+          </div>
+          <a href="{% url 'vendors:sell_landing' %}" class="inline-block self-start px-3.5 py-1.5 amz-btn-orange text-xs mt-1">Start selling →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Horizontal seasonal offers shelf -->
+    {% if deal_products %}
+    <div class="amz-card p-4 sm:p-5 relative">
+      <div class="flex flex-wrap items-baseline gap-3 mb-3">
+        <h2 class="text-xl font-bold text-[#17372e]">Fresh seasonal selections</h2>
+        <a href="{% url 'storefront:offers' %}" class="amz-link text-[13px] font-medium">See all deals</a>
+      </div>
+      <div class="relative group">
+        <button type="button" data-shelf-scroll="-1" data-shelf-target="dealsShelf" aria-label="Scroll left" class="hidden md:flex opacity-0 group-hover:opacity-100 transition absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-20 bg-white/95 hover:bg-white border border-stone-300 shadow rounded-r items-center justify-center text-2xl text-stone-700">‹</button>
+        <div id="dealsShelf" class="amz-shelf flex gap-4 overflow-x-auto pb-3 scroll-smooth">
+          {% for p in deal_products %}
+            <a href="{% url 'storefront:product_detail' p.slug %}" class="w-48 sm:w-52 shrink-0 flex flex-col group/item">
+              <div class="aspect-square bg-[#f7f8f8] p-2 overflow-hidden flex items-center justify-center">
+                {% with img=p.primary_image %}
+                  {% if img %}<img src="{{ img.image.url }}" alt="{{ p.name }}" loading="lazy" class="w-full h-full object-cover group-hover/item:scale-105 transition duration-300" />{% endif %}
+                {% endwith %}
+              </div>
+              <div class="flex items-center gap-1.5 mt-2">
+                <span class="px-2 py-1 bg-[#dcefe3] border border-[#8db89a] text-[#23533b] text-[11px] font-bold rounded-[6px]">{{ p.discount_percent }}% less</span>
+                <span class="text-[11px] font-bold text-[#23533b] truncate">Harvest saving</span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-[16px] font-bold text-[#0f1111]">₹{{ p.selling_price|floatformat:0|intcomma }}</span>
+                <span class="text-[11px] text-stone-500 line-through">₹{{ p.mrp|floatformat:0|intcomma }}</span>
+              </div>
+              <div class="text-xs text-[#0f1111] line-clamp-2 mt-0.5 group-hover/item:text-[#c7511f]">{{ p.name }}</div>
+            </a>
+          {% endfor %}
+        </div>
+        <button type="button" data-shelf-scroll="1" data-shelf-target="dealsShelf" aria-label="Scroll right" class="hidden md:flex opacity-0 group-hover:opacity-100 transition absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-20 bg-white/95 hover:bg-white border border-stone-300 shadow rounded-l items-center justify-center text-2xl text-stone-700">›</button>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 4. Category and trust cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div class="amz-card p-4 sm:p-5 flex flex-col">
+        <h2 class="text-[19px] font-bold text-[#0f1111] leading-snug mb-3">Aromatic spices &amp; hill herbs</h2>
+        <a href="{% url 'storefront:category' 'spices-herbs' %}" class="aspect-[4/3] bg-[#f7f8f8] overflow-hidden block">
+          {% with p=featured_products.3 %}
+            {% if p and p.primary_image %}<img src="{{ p.primary_image.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover hover:scale-105 transition duration-300" />{% endif %}
+          {% endwith %}
+        </a>
+        <a href="{% url 'storefront:category' 'spices-herbs' %}" class="amz-link text-[13px] font-medium mt-3">Shop spices &amp; pepper</a>
+      </div>
+
+      <div class="amz-card p-4 sm:p-5 flex flex-col">
+        <h2 class="text-[19px] font-bold text-[#0f1111] leading-snug mb-3">Heirloom rice &amp; natural grains</h2>
+        <a href="{% url 'storefront:category' 'heritage-grains' %}" class="aspect-[4/3] bg-[#f7f8f8] overflow-hidden block">
+          {% with p=featured_products.9 %}
+            {% if p and p.primary_image %}<img src="{{ p.primary_image.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover hover:scale-105 transition duration-300" />{% endif %}
+          {% endwith %}
+        </a>
+        <a href="{% url 'storefront:category' 'heritage-grains' %}" class="amz-link text-[13px] font-medium mt-3">Shop heritage grains</a>
+      </div>
+
+      <div class="amz-card p-4 sm:p-5 flex flex-col">
+        <h2 class="text-[19px] font-bold text-[#0f1111] leading-snug mb-3">Launch coupons &amp; free COD</h2>
+        <div class="space-y-2.5 flex-1">
+          {% for c in active_coupons %}
+            <div class="border border-dashed border-[#c99538] bg-[#fff8e9] p-2.5 rounded-[8px] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-mono font-extrabold text-xs text-[#0f291e]">{{ c.code }}</div>
+                <div class="text-[11px] text-stone-700 truncate">{{ c.description }}</div>
+              </div>
+              <button type="button" data-copy-code="{{ c.code }}" class="px-2.5 py-1 amz-btn-yellow text-[10px] shrink-0">Copy</button>
+            </div>
+          {% endfor %}
+        </div>
+        <a href="{% url 'storefront:offers' %}" class="amz-link text-[13px] font-medium mt-3">View all offers</a>
+      </div>
+
+      <div class="amz-card p-4 sm:p-5 flex flex-col">
+        <h2 class="text-[19px] font-bold text-[#0f1111] leading-snug mb-3">Direct farmer collectives</h2>
+        <div class="space-y-2.5 flex-1 text-xs">
+          {% for v in featured_vendors|slice:":3" %}
+            <a href="{% url 'vendors:public_store' v.slug %}" class="flex items-center gap-2.5 p-2 rounded hover:bg-[#f7f8f8] border border-stone-200 transition">
+              <span class="w-8 h-8 rounded bg-[#17372e] text-[#dda647] font-extrabold flex items-center justify-center shrink-0">{{ v.business_name|slice:":1" }}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-[#0f1111] truncate">{{ v.business_name }}</div>
+                <div class="text-[11px] text-stone-500 truncate">📍 {{ v.district }}, {{ v.state }}</div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+        <a href="{% url 'storefront:farmers' %}" class="amz-link text-[13px] font-medium mt-3">Meet all partner FPOs</a>
+      </div>
+    </div>
+
+    <!-- 5. Community-favourite product shelf -->
+    <div class="amz-card p-4 sm:p-5 relative">
+      <div class="flex flex-wrap items-baseline gap-3 mb-3">
+        <h2 class="text-xl font-bold text-[#17372e]">Community favourites</h2>
+        <a href="{% url 'storefront:shop' %}?sort=rating" class="text-[13px] font-bold text-[#315a78] hover:underline">Explore all favourites</a>
+      </div>
+      <div class="relative group">
+        <button type="button" data-shelf-scroll="-1" data-shelf-target="bestsellerShelf" aria-label="Scroll left" class="hidden md:flex opacity-0 group-hover:opacity-100 transition absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-20 bg-white/95 hover:bg-white border border-stone-300 shadow rounded-r items-center justify-center text-2xl text-stone-700">‹</button>
+        <div id="bestsellerShelf" class="amz-shelf flex gap-4 overflow-x-auto pb-3 scroll-smooth">
+          {% for product in featured_products %}
+            <div class="w-44 sm:w-52 shrink-0">
+              {% include "partials/product_card.html" with product=product %}
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" data-shelf-scroll="1" data-shelf-target="bestsellerShelf" aria-label="Scroll right" class="hidden md:flex opacity-0 group-hover:opacity-100 transition absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-20 bg-white/95 hover:bg-white border border-stone-300 shadow rounded-l items-center justify-center text-2xl text-stone-700">›</button>
+      </div>
+    </div>
+
+    <!-- 6. Full Grid: Explore Verified Organic Staples (no catalog counts shown) -->
+    <div class="amz-card p-4 sm:p-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <h2 class="text-xl font-bold text-[#0f1111]">Farm-Direct Organic Essentials</h2>
+        <a href="{% url 'storefront:shop' %}" class="amz-link text-[13px] font-medium">Filter &amp; browse catalog</a>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        {% for product in featured_products %}
+          {% include "partials/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 7. PureEcoMart Trust Comparison Strip -->
+    <div class="amz-card p-5 sm:p-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">🌿</span>
+        <div>
+          <div class="font-bold text-[#0f1111]">100% Organic Only</div>
+          <p class="text-xs text-stone-600 mt-0.5">No refined oils, synthetic colors, or commercial resellers allowed.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">🤝</span>
+        <div>
+          <div class="font-bold text-[#0f1111]">Zero Middlemen</div>
+          <p class="text-xs text-stone-600 mt-0.5">Sourced directly from verified farmer collectives &amp; FPOs.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">🚚</span>
+        <div>
+          <div class="font-bold text-[#0f1111]">Pan-India Courier</div>
+          <p class="text-xs text-stone-600 mt-0.5">Tracked delivery via Shiprocket, Delhivery, Blue Dart &amp; DTDC.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">₹</span>
+        <div>
+          <div class="font-bold text-[#0f1111]">Free Cash on Delivery</div>
+          <p class="text-xs text-stone-600 mt-0.5">Pay safely at doorstep. Free shipping above ₹{{ free_shipping_threshold }}.</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 8. Customer sign-in recommendation strip -->
+  {% if not user.is_authenticated %}
+    <section class="bg-white border-t border-b border-stone-300 mt-6 py-8 px-4 text-center space-y-2">
+      <h3 class="text-base font-bold text-[#0f1111]">See personalized organic recommendations</h3>
+      <div>
+        <a href="{% url 'accounts:login' %}" class="inline-block px-16 py-2 amz-btn-yellow text-xs shadow-sm">Sign in</a>
+      </div>
+      <p class="text-[11px] text-stone-600">
+        New customer? <a href="{% url 'accounts:signup' %}" class="amz-link font-medium">Start here.</a>
+      </p>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}

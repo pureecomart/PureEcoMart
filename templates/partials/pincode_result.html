@@ -1,0 +1,13 @@
+{% if result.serviceable %}
+  <div class="mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-forest-900 space-y-1">
+    <div class="font-bold flex items-center gap-1.5">
+      <span class="text-emerald-600">✓</span> Delivery available to {{ result.pincode }} ({{ result.zone }})
+    </div>
+    <div>Estimated arrival: <strong>{{ result.eta_label }}</strong> via {{ result.recommended_couriers }}</div>
+    <div class="text-emerald-800"><strong>Cash on Delivery (COD)</strong> eligible • Free shipping above ₹{{ result.free_shipping_above }}</div>
+  </div>
+{% else %}
+  <div class="mt-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+    {{ result.message }}
+  </div>
+{% endif %}

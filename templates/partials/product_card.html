@@ -1,0 +1,93 @@
+{% load humanize %}
+<article class="eco-card flex flex-col overflow-hidden h-full p-3 sm:p-3.5 bg-[#fffdf8] rounded-[14px]">
+  <!-- Square Photo -->
+  <div class="relative aspect-square bg-[#f7f8f8] overflow-hidden mb-2.5">
+    <a href="{% url 'storefront:product_detail' product.slug %}" class="block w-full h-full">
+      {% with img=product.primary_image %}
+        {% if img %}
+          <img src="{{ img.image.url }}" alt="{{ product.name }}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+        {% else %}
+          <div class="w-full h-full flex items-center justify-center text-4xl">🌿</div>
+        {% endif %}
+      {% endwith %}
+    </a>
+
+    {% if product.is_bestseller %}
+      <span class="absolute top-2 left-2 inline-flex items-center gap-1 px-2.5 py-1 bg-[#315a78] text-white text-[10px] font-bold rounded-[6px] shadow-sm">
+        <span aria-hidden="true">★</span> Farmer favourite
+      </span>
+    {% elif product.is_deal_of_the_day %}
+      <span class="absolute top-2 left-2 px-2.5 py-1 bg-[#3d7a57] text-white text-[10px] font-bold rounded-[6px] shadow-sm">
+        Harvest deal
+      </span>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+      <form hx-post="{% url 'storefront:wishlist_toggle' product.id %}" hx-swap="innerHTML" class="absolute top-1.5 right-1.5">
+        {% csrf_token %}
+        <button type="submit" title="Save to Wish List" class="w-7 h-7 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center text-sm {% if product.id in wishlist_ids %}text-[#bd6a4b]{% else %}text-stone-500 hover:text-[#bd6a4b]{% endif %}">
+          {% if product.id in wishlist_ids %}♥{% else %}♡{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  <!-- Info -->
+  <div class="flex-1 flex flex-col text-left">
+    <a href="{% url 'storefront:product_detail' product.slug %}" class="text-[13px] sm:text-sm font-medium text-[#0f1111] hover:text-[#c7511f] leading-snug line-clamp-2">
+      {{ product.name }} ({{ product.unit_label }})
+    </a>
+
+    <!-- PureEcoMart gold rating -->
+    <div class="flex items-center gap-1 mt-1 text-[11px]">
+      {% if product.review_count > 0 %}
+        <span class="text-[#dda647] font-bold tracking-tighter">★★★★★</span>
+        <span class="amz-link font-medium">{{ product.review_count }}</span>
+      {% else %}
+        <span class="text-forest-700 font-semibold text-[10px]">{{ product.get_cert_badge_display }}</span>
+      {% endif %}
+    </div>
+
+    <!-- Savings label -->
+    {% if product.discount_percent > 0 %}
+      <div class="mt-1.5 flex items-center gap-1.5">
+        <span class="px-2 py-1 bg-[#dcefe3] border border-[#8db89a] text-[#23533b] text-[10px] font-bold rounded-[5px]">{{ product.discount_percent }}% less</span>
+        <span class="text-[10px] text-[#23533b] font-bold truncate">Save ₹{{ product.savings_amount|floatformat:0 }}</span>
+      </div>
+    {% endif %}
+
+    <!-- Marketplace price format -->
+    <div class="mt-1 flex items-baseline gap-1 flex-wrap">
+      <span class="text-xs align-top font-semibold text-[#0f1111]">₹</span>
+      <span class="text-xl font-bold text-[#0f1111] leading-none -ml-0.5">{{ product.selling_price|floatformat:0|intcomma }}</span>
+      {% if product.mrp > product.selling_price %}
+        <span class="text-[11px] text-stone-500 ml-1">Regular price: <span class="line-through">₹{{ product.mrp|floatformat:0|intcomma }}</span></span>
+      {% endif %}
+    </div>
+
+    <!-- Organic provenance -->
+    <div class="mt-1 text-[11px] leading-tight space-y-0.5">
+      <div class="flex items-center gap-1 font-bold text-[#0f291e]">
+        <span class="text-[#16a34a]">✓</span><span>PureVerified</span>
+        <span class="font-normal text-stone-500">• COD</span>
+      </div>
+      <div class="text-[10px] text-stone-500 truncate">📍 {{ product.origin_region }}{% if product.expiry_date %} • Exp {{ product.expiry_date|date:"M Y" }}{% endif %}</div>
+    </div>
+
+    <!-- Add to basket -->
+    <div class="mt-auto pt-2.5">
+      {% if product.in_stock %}
+        <form hx-post="{% url 'orders:cart_add' product.id %}" hx-swap="outerHTML">
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1" />
+          <input type="hidden" name="after_action" value="added_button" />
+          <button type="submit" class="w-full py-2 px-3 rounded-[7px] bg-[#17372e] border border-[#17372e] text-white text-xs font-bold shadow-sm hover:bg-[#245647] transition">
+            Add to basket
+          </button>
+        </form>
+      {% else %}
+        <span class="block w-full py-1.5 text-center rounded-full bg-stone-100 text-stone-500 text-xs font-medium">Currently unavailable</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

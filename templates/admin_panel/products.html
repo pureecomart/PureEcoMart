@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Verify Organic Products | PureEcoMart Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <a href="{% url 'storefront_admin:dashboard' %}" class="text-xs font-semibold text-forest-800 hover:underline">← Back to Admin Hub</a>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Organic Product Approval Gate</h1>
+    </div>
+    <form method="get"><select name="status" onchange="this.form.submit()" class="!py-2 !text-xs font-semibold"><option value="">All Statuses</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
+  </div>
+
+  <div class="space-y-4">
+    {% for p in products %}
+      <div class="bg-white rounded-3xl border border-stone-200 p-5 flex flex-wrap items-center justify-between gap-5 shadow-sm">
+        <div class="flex items-start gap-4 max-w-2xl">
+          {% with img=p.primary_image %}
+            {% if img %}<img src="{{ img.image.url }}" class="w-16 h-16 rounded-2xl object-cover border border-stone-200 shrink-0" />{% endif %}
+          {% endwith %}
+          <div class="space-y-1 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="text-base text-stone-900">{{ p.name }}</strong>
+              <span class="px-2 py-0.5 rounded-full font-bold
+                {% if p.approval_status == 'approved' %}bg-emerald-100 text-emerald-800
+                {% elif p.approval_status == 'pending' %}bg-amber-100 text-amber-900
+                {% else %}bg-rose-100 text-rose-800{% endif %}">
+                {{ p.get_approval_status_display }}
+              </span>
+              {% if p.is_deal_of_the_day %}<span class="px-2 py-0.5 rounded-full bg-amber-400 text-stone-950 font-bold">★ Deal</span>{% endif %}
+            </div>
+            <div class="text-stone-600">{{ p.vendor.business_name }} • {{ p.category.name }} • {{ p.unit_label }} • <strong>₹{{ p.selling_price|floatformat:0 }}</strong> (MRP ₹{{ p.mrp|floatformat:0 }})</div>
+            <div class="text-stone-600">📍 {{ p.origin_region }} • {{ p.get_cert_badge_display }} • Batch: {{ p.batch_number|default:"N/A" }} • Exp: {{ p.expiry_date|date:"d M Y"|default:"N/A" }}</div>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'storefront_admin:product_action' p.id %}" class="flex flex-wrap items-center gap-2">
+          {% csrf_token %}
+          <button name="action" value="toggle_deal" class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold">Toggle Deal</button>
+          <button name="action" value="approve" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Approve Live</button>
+          <button name="action" value="reject" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">Reject</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

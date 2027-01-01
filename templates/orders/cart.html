@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Shopping Cart | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="pem-cart-page mx-auto px-4 py-6 sm:py-8">
+  <h1 class="font-display text-2xl sm:text-[28px] font-normal text-stone-900 mb-5">Shopping Cart</h1>
+
+  {% if summary.items %}
+    <!-- Free Shipping Meter -->
+    <div class="mb-5 p-3.5 bg-[#fffdf8] border border-[#d9e3dc] rounded-[12px] flex flex-wrap items-center justify-between gap-3 text-sm">
+      {% if summary.remaining_for_free_ship == 0 %}
+        <div class="font-bold text-emerald-700 flex items-center gap-2">🎉 You unlocked <strong>FREE Pan-India Courier Shipping!</strong></div>
+      {% else %}
+        <div class="text-stone-700">Add <strong>₹{{ summary.remaining_for_free_ship|floatformat:0 }}</strong> more for <strong>FREE Pan-India Shipping</strong> (orders ₹{{ summary.free_shipping_threshold|floatformat:0 }}+).</div>
+      {% endif %}
+      <span class="px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 text-xs font-bold">Free COD Enabled</span>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-5 items-start">
+      <!-- Cart Items -->
+      <div class="lg:col-span-8 bg-[#fffdf8] border border-[#d9e3dc] rounded-[14px] px-5 sm:px-6">
+        {% for item in summary.items %}
+          <div class="py-5 {% if not forloop.last %}border-b border-stone-200{% endif %} flex gap-4 items-start">
+            <a href="{% url 'storefront:product_detail' item.product.slug %}" class="w-28 h-28 sm:w-36 sm:h-36 overflow-hidden bg-[#f7f8f8] shrink-0">
+              {% with img=item.product.primary_image %}
+                {% if img %}<img src="{{ img.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover" />{% endif %}
+              {% endwith %}
+            </a>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] font-semibold text-forest-700">{{ item.product.vendor.business_name }} • 📍 {{ item.product.origin_region }}</div>
+              <a href="{% url 'storefront:product_detail' item.product.slug %}" class="font-bold text-stone-900 hover:text-forest-800 text-sm sm:text-base line-clamp-2">{{ item.product.name }}</a>
+              <div class="text-xs text-stone-500 mt-0.5">{{ item.product.unit_label }}{% if item.product.expiry_date %} • Best before {{ item.product.expiry_date|date:"M Y" }}{% endif %}</div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+                <div class="inline-flex items-center rounded-xl border border-stone-300 bg-stone-50">
+                  <form method="post" action="{% url 'orders:cart_update' item.id %}">{% csrf_token %}<input type="hidden" name="action" value="dec" /><button class="w-8 h-8 font-bold hover:bg-stone-200 rounded-l-xl">−</button></form>
+                  <span class="w-9 text-center text-sm font-bold">{{ item.quantity }}</span>
+                  <form method="post" action="{% url 'orders:cart_update' item.id %}">{% csrf_token %}<input type="hidden" name="action" value="inc" /><button class="w-8 h-8 font-bold hover:bg-stone-200 rounded-r-xl">+</button></form>
+                </div>
+
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <div class="font-extrabold text-stone-900">₹{{ item.line_total|floatformat:0|intcomma }}</div>
+                    {% if item.product.mrp > item.product.selling_price %}
+                      <div class="text-[11px] text-stone-400 line-through">₹{{ item.mrp_total|floatformat:0|intcomma }}</div>
+                    {% endif %}
+                  </div>
+                  <form method="post" action="{% url 'orders:cart_remove' item.id %}">{% csrf_token %}<button class="text-xs font-semibold text-rose-600 hover:underline">Remove</button></form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Price Summary & Coupons -->
+      <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-28">
+        <!-- Coupon Card -->
+        <div class="bg-white border border-stone-300 p-5 space-y-3">
+          <h2 class="font-bold text-sm text-stone-900">Apply Offer Coupon</h2>
+          {% if summary.applied_coupon %}
+            <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+              <div>
+                <div class="font-mono font-bold text-forest-900">{{ summary.applied_coupon.code }} applied!</div>
+                <div class="text-emerald-800">{{ summary.applied_coupon.description }}</div>
+              </div>
+              <form method="post" action="{% url 'orders:remove_coupon' %}">{% csrf_token %}<button class="text-rose-600 font-bold hover:underline">Remove</button></form>
+            </div>
+          {% else %}
+            <form method="post" action="{% url 'orders:apply_coupon' %}" class="flex gap-2">
+              {% csrf_token %}
+              <input type="text" name="code" placeholder="e.g. PUREFIRST" class="!py-2 text-sm uppercase font-mono" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-forest-800 text-white text-xs font-bold shrink-0">Apply</button>
+            </form>
+            {% if summary.coupon_error %}<p class="text-xs text-rose-600">{{ summary.coupon_error }}</p>{% endif %}
+            {% if available_coupons %}
+              <div class="pt-1 space-y-1">
+                {% for c in available_coupons %}
+                  <div class="text-[11px] text-stone-500 flex justify-between gap-2">
+                    <span><strong class="font-mono text-forest-800">{{ c.code }}</strong> — {{ c.description }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <!-- Totals Box -->
+        <div class="bg-white border border-stone-300 p-5 space-y-3">
+          <h2 class="font-bold text-base text-stone-900 border-b border-stone-100 pb-3">Order Summary ({{ summary.item_count }} item{{ summary.item_count|pluralize }})</h2>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between text-stone-600"><span>MRP Total</span><span>₹{{ summary.mrp_total|floatformat:0|intcomma }}</span></div>
+            <div class="flex justify-between text-emerald-700"><span>Direct Farm Discount</span><span>− ₹{{ summary.product_savings|floatformat:0|intcomma }}</span></div>
+            {% if summary.discount_amount > 0 %}
+              <div class="flex justify-between text-emerald-700 font-semibold"><span>Coupon ({{ summary.applied_coupon.code }})</span><span>− ₹{{ summary.discount_amount|floatformat:0|intcomma }}</span></div>
+            {% endif %}
+            <div class="flex justify-between text-stone-600">
+              <span>PureEcoMart Courier Shipping</span>
+              <span>{% if summary.shipping_fee == 0 %}<strong class="text-emerald-700">FREE</strong>{% else %}₹{{ summary.shipping_fee|floatformat:0 }}{% endif %}</span>
+            </div>
+            <div class="flex justify-between text-stone-600"><span>Cash on Delivery Fee</span><span class="text-emerald-700 font-semibold">FREE</span></div>
+          </div>
+          <div class="border-t border-stone-200 pt-3 flex justify-between items-baseline">
+            <span class="font-bold text-stone-900">Total Payable (COD)</span>
+            <span class="text-2xl font-extrabold text-stone-900">₹{{ summary.grand_total|floatformat:0|intcomma }}</span>
+          </div>
+          {% if summary.total_savings > 0 %}
+            <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold text-center">
+              You save ₹{{ summary.total_savings|floatformat:0|intcomma }} on this order!
+            </div>
+          {% endif %}
+          <a href="{% url 'orders:checkout' %}" class="block w-full py-2.5 amz-btn-yellow text-center text-sm shadow-sm">
+            Proceed to COD Checkout →
+          </a>
+          <p class="text-[11px] text-center text-stone-500">Pay cash at doorstep • UPI / Cards launching Phase 2</p>
+        </div>
+      </aside>
+    </div>
+  {% else %}
+    <div class="bg-white rounded-3xl border border-stone-200 p-14 text-center">
+      <div class="text-5xl mb-3">🧺</div>
+      <h2 class="font-display text-2xl font-bold text-stone-900">Your cart is empty</h2>
+      <p class="text-sm text-stone-500 mt-1">Explore cold-pressed oils, Udangudi karupatti, Erode turmeric &amp; more directly from Tamil Nadu farmers.</p>
+      <a href="{% url 'storefront:shop' %}" class="inline-block mt-6 px-6 py-3 rounded-xl bg-forest-800 text-white font-bold text-sm hover:bg-forest-700">Start Shopping Pure</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

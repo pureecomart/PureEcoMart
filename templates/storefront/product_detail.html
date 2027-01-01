@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ product.name }} ({{ product.unit_label }}) | PureEcoMart Organic{% endblock %}
+
+{% block content %}
+<div class="pem-product-page max-w-[1500px] mx-auto px-4 py-4 sm:py-6">
+  <!-- Breadcrumb -->
+  <nav class="text-xs text-stone-500 mb-5 flex flex-wrap items-center gap-1.5">
+    <a href="{% url 'storefront:home' %}" class="hover:text-forest-800">Home</a> ›
+    <a href="{% url 'storefront:category' product.category.slug %}" class="hover:text-forest-800">{{ product.category.name }}</a> ›
+    <span class="text-stone-800 font-medium">{{ product.name }}</span>
+  </nav>
+
+  <!-- Main Product Grid -->
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <!-- Gallery Column -->
+    <div class="lg:col-span-4 lg:sticky lg:top-28">
+      <div class="flex gap-3 items-start">
+        {% if images.count > 0 %}
+          <div class="flex flex-col gap-2 w-16 shrink-0">
+            {% for img in images|slice:":6" %}
+              <button type="button" data-thumb-src="{{ img.image.url }}" class="w-16 h-16 rounded-[8px] overflow-hidden border border-[#d6ddd8] bg-white shrink-0 {% if forloop.first %}ring-2 ring-[#17372e] ring-offset-1{% endif %}">
+                <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="w-full h-full object-cover" />
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="flex-1 bg-white rounded-[18px] border border-[#dfe7e1] overflow-hidden aspect-square relative shadow-sm">
+          {% with img=product.primary_image %}
+            {% if img %}
+              <img id="mainProductImage" src="{{ img.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover" />
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center text-6xl bg-forest-50">🌿</div>
+            {% endif %}
+          {% endwith %}
+          <button type="button" data-share-product class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[7px] border border-[#d9dfda] bg-[#fffdf8]/95 px-3 py-2 text-xs font-bold text-[#17372e] shadow-sm hover:bg-white">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+        {% if product.discount_percent > 0 %}
+          <span class="inline-flex mt-3 px-3 py-1.5 rounded-[6px] bg-[#dcefe3] border border-[#8db89a] text-[#23533b] text-xs font-extrabold shadow-sm">
+            {{ product.discount_percent }}% below MRP
+          </span>
+        {% endif %}
+        {% if product.is_fragile %}
+          <span class="inline-flex ml-2 mt-3 px-3 py-1.5 rounded-full bg-[#f4efe3] border border-[#d7cdb8] text-stone-800 text-[11px] font-semibold shadow-sm">
+            Cushioned glass packaging
+          </span>
+        {% endif %}
+    </div>
+
+    <!-- Details & Buy Box -->
+    <div class="lg:col-span-5 space-y-4">
+      <div class="bg-white p-1 sm:p-2">
+        <!-- Trust Badges -->
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-full bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">
+            ✓ {{ product.get_cert_badge_display }}
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">
+            {{ product.get_sourcing_type_display }}
+          </span>
+          {% if product.is_fresh_batch %}
+            <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Fresh Batch</span>
+          {% endif %}
+        </div>
+
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 leading-tight">
+          {{ product.name }}
+        </h1>
+        <p class="text-sm text-stone-600 mt-2">{{ product.short_description }}</p>
+
+        <!-- Rating & Origin Row -->
+        <div class="flex flex-wrap items-center gap-4 mt-3 text-sm">
+          {% if product.review_count > 0 %}
+            <a href="#reviews" class="inline-flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-[5px] bg-[#fff2c7] border border-[#e7c86a] text-[#7a5a12] text-xs font-bold">{{ product.avg_rating }} ★</span>
+              <span class="text-stone-600 text-xs">{{ product.review_count }} verified review{{ product.review_count|pluralize }}</span>
+            </a>
+          {% endif %}
+          <span class="text-stone-300">|</span>
+          <span class="text-xs text-stone-700">Pack Size: <strong>{{ product.unit_label }}</strong></span>
+          <span class="text-stone-300">|</span>
+          <span class="text-xs text-stone-700">📍 <strong>{{ product.origin_region }}</strong></span>
+        </div>
+
+        <!-- Price Block -->
+        <div class="mt-5 pt-5 border-t border-stone-100">
+          <div class="flex flex-wrap items-baseline gap-3">
+            <span class="text-3xl sm:text-4xl font-extrabold text-stone-900">₹{{ product.selling_price|floatformat:0|intcomma }}</span>
+            {% if product.mrp > product.selling_price %}
+              <span class="text-lg text-stone-400 line-through">MRP ₹{{ product.mrp|floatformat:0|intcomma }}</span>
+              <span class="text-sm font-bold text-[#23533b]">Save ₹{{ product.savings_amount|floatformat:0|intcomma }} · {{ product.discount_percent }}% below MRP</span>
+            {% endif %}
+          </div>
+          <p class="text-xs text-stone-500 mt-1">Inclusive of all taxes • Cash on Delivery (COD) available Pan-India</p>
+        </div>
+
+        <div class="mt-5 rounded-[14px] border border-[#dfe7e1] bg-[#faf8f2] p-4">
+          <div class="text-xs font-bold text-[#12372d] mb-2">Product highlights</div>
+          <ul class="space-y-2 text-sm text-stone-700">
+            <li class="flex gap-2"><span class="text-[#cf7652]">◆</span><span>{{ product.get_sourcing_type_display }}</span></li>
+            <li class="flex gap-2"><span class="text-[#cf7652]">◆</span><span>Pack: {{ product.unit_label }}</span></li>
+            <li class="flex gap-2"><span class="text-[#cf7652]">◆</span><span>Origin: {{ product.origin_region }}, {{ product.origin_state }}</span></li>
+          </ul>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- Distinct PureEcoMart purchase panel -->
+      <aside class="lg:col-span-3 lg:sticky lg:top-28 space-y-3">
+        <div class="rounded-[14px] border border-[#dfe7e1] bg-[#fffdf8] p-5 shadow-sm">
+          {% if product.in_stock %}
+            <div class="text-sm font-bold text-[#2e7252]">In stock</div>
+            <div class="text-xs text-stone-500 mt-1">{{ product.stock_qty }} pack{{ product.stock_qty|pluralize }} available</div>
+          {% else %}
+            <div class="text-sm font-bold text-rose-700">Currently unavailable</div>
+          {% endif %}
+
+          <div class="mt-4 flex items-center justify-between text-sm">
+            <span class="text-stone-600">Quantity</span>
+            <div class="inline-flex items-center rounded-full border border-[#b9c6be] overflow-hidden bg-white">
+              <button type="button" data-qty-step="-1" class="w-9 h-9 font-bold hover:bg-[#f1f5f2]">−</button>
+              <input id="detailQtyInput" type="number" name="quantity" value="1" min="1" max="{{ product.stock_qty }}" form="productBuyForm" class="!w-12 !border-0 !rounded-none !text-center !p-0 font-bold" />
+              <button type="button" data-qty-step="1" class="w-9 h-9 font-bold hover:bg-[#f1f5f2]">+</button>
+            </div>
+          </div>
+
+          {% if product.in_stock %}
+            <form id="productBuyForm" action="{% url 'orders:cart_add' product.id %}" method="post" class="mt-4 space-y-2.5">
+              {% csrf_token %}
+              <button type="submit" class="w-full py-2.5 rounded-[8px] border border-[#17372e] bg-[#17372e] text-white font-bold text-sm hover:bg-[#245647] transition">Add to basket</button>
+              <button type="submit" name="buy_now" value="1" class="w-full py-2.5 rounded-[8px] border border-[#91432f] bg-[#bd6a4b] text-white font-bold text-sm hover:bg-[#a95c40] transition">Buy now, pay COD</button>
+            </form>
+          {% endif %}
+
+          {% if user.is_authenticated %}
+            <form hx-post="{% url 'storefront:wishlist_toggle' product.id %}" hx-swap="outerHTML" class="mt-3">
+              {% csrf_token %}
+              <button type="submit" class="w-full py-2 rounded-[8px] border border-[#d9dfda] text-xs font-bold text-[#12372d] hover:bg-[#f4efe3]">
+                {% if is_wishlisted %}♥ Saved to wishlist{% else %}♡ Add to wishlist{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+        <div class="rounded-[14px] border border-[#dfe7e1] bg-[#fffdf8] p-4">
+          <div class="text-xs font-extrabold text-[#12372d] mb-2">Delivery to your area</div>
+          <form hx-get="{% url 'storefront:check_pincode' %}" hx-target="#pincodeResult" hx-swap="innerHTML" class="flex gap-2">
+            <input type="text" name="pincode" maxlength="6" placeholder="Pincode" class="!py-2 !text-sm" />
+            <button type="submit" class="px-3 py-2 rounded-[8px] bg-[#17372e] border border-[#17372e] text-xs font-bold text-white">Check</button>
+          </form>
+          <div id="pincodeResult" class="mt-2"></div>
+        </div>
+
+        {% if available_coupons %}
+          <div class="rounded-[14px] border border-[#e5c79f] bg-[#fff8e9] p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-[#7a4f22]">Available offers</div>
+            {% for c in available_coupons %}
+              <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                <span><strong class="text-[#12372d]">{{ c.code }}</strong> · {{ c.description }}</span>
+                <button type="button" data-copy-code="{{ c.code }}" class="shrink-0 rounded-full border border-[#bd6a4b] px-2 py-1 font-bold text-[#8d4a35]">Copy</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    <section class="mt-8 space-y-6">
+      <!-- Farmer Origin & Batch Validity Card (PureEcoMart USP!) -->
+      <div class="bg-[#eef5ef] rounded-[14px] border border-[#d0dfd4] p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700">PureEcoMart Traceability Card</span>
+            <h2 class="font-display text-xl font-bold text-forest-950">Direct Farmer Origin &amp; Validity</h2>
+          </div>
+          <a href="{% url 'vendors:public_store' product.vendor.slug %}" class="text-xs font-bold text-forest-800 hover:underline">
+            Visit Seller Store →
+          </a>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div class="bg-white rounded-xl p-3 border border-forest-100">
+            <div class="text-[11px] text-stone-500">Farmer / FPO Collective</div>
+            <div class="font-bold text-stone-900">{{ product.farmer_or_fpo_name }}</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-forest-100">
+            <div class="text-[11px] text-stone-500">Origin District</div>
+            <div class="font-bold text-stone-900">{{ product.origin_region }}</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-forest-100">
+            <div class="text-[11px] text-stone-500">Harvest / Mfg. Date</div>
+            <div class="font-bold text-emerald-800">{% if product.manufactured_date %}{{ product.manufactured_date|date:"d M Y" }}{% else %}Fresh Current Batch{% endif %}</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-forest-100">
+            <div class="text-[11px] text-stone-500">Best Before / Expiry</div>
+            <div class="font-bold text-stone-900">
+              {% if product.expiry_date %}{{ product.expiry_date|date:"d M Y" }}{% else %}{{ product.shelf_life_months }} months{% endif %}
+              <span class="text-xs font-normal text-stone-500">({{ product.shelf_life_months }} mo shelf life)</span>
+            </div>
+          </div>
+          {% if product.batch_number %}
+            <div class="bg-white rounded-xl p-3 border border-forest-100">
+              <div class="text-[11px] text-stone-500">Batch Number</div>
+              <div class="font-mono font-bold text-stone-800 text-xs">{{ product.batch_number }}</div>
+            </div>
+          {% endif %}
+          {% if product.fssai_license %}
+            <div class="bg-white rounded-xl p-3 border border-forest-100">
+              <div class="text-[11px] text-stone-500">FSSAI License</div>
+              <div class="font-mono font-bold text-stone-800 text-xs">{{ product.fssai_license }}</div>
+            </div>
+          {% endif %}
+        </div>
+        <p class="text-xs text-stone-600"><strong>Storage:</strong> {{ product.storage_instructions }}</p>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3">
+        <div class="rounded-[12px] border border-[#dde5df] bg-white px-4 py-3 text-xs text-stone-600">
+          <div class="font-bold text-[#17372e]">Pan-India COD</div>
+          <div class="mt-1">Pay securely at your door</div>
+        </div>
+        <div class="rounded-[12px] border border-[#dde5df] bg-white px-4 py-3 text-xs text-stone-600">
+          <div class="font-bold text-[#17372e]">Fresh batch</div>
+          <div class="mt-1">Packed for this harvest</div>
+        </div>
+        <div class="rounded-[12px] border border-[#dde5df] bg-white px-4 py-3 text-xs text-stone-600">
+          <div class="font-bold text-[#17372e]">Direct source</div>
+          <div class="mt-1">{{ product.farmer_or_fpo_name }}</div>
+        </div>
+        <div class="rounded-[12px] border border-[#dde5df] bg-white px-4 py-3 text-xs text-stone-600">
+          <div class="font-bold text-[#17372e]">Pure verification</div>
+          <div class="mt-1">{{ product.get_cert_badge_display }}</div>
+        </div>
+      </div>
+
+      <!-- Description & Benefits -->
+      <div class="bg-white rounded-[14px] border border-[#dde5df] overflow-hidden">
+        <details open class="group border-b border-[#e5e9e6]">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-6 py-4 font-bold text-stone-900">
+            <span>About this harvest</span>
+            <span class="text-xl text-[#17372e] transition group-open:rotate-45">+</span>
+          </summary>
+          <div class="px-6 pb-5">
+            <p class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">{{ product.description }}</p>
+          </div>
+        </details>
+        {% if product.benefits_list %}
+          <details class="group border-b border-[#e5e9e6]">
+            <summary class="flex cursor-pointer list-none items-center justify-between px-6 py-4 font-bold text-stone-900">
+              <span>Why families choose it</span>
+              <span class="text-xl text-[#17372e] transition group-open:rotate-45">+</span>
+            </summary>
+            <ul class="grid sm:grid-cols-2 gap-2 px-6 pb-5">
+              {% for b in product.benefits_list %}
+                <li class="flex items-start gap-2 text-sm text-stone-700">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span>{{ b }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+        <details class="group">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-6 py-4 font-bold text-stone-900">
+            <span>Product details &amp; measurements</span>
+            <span class="text-xl text-[#17372e] transition group-open:rotate-45">+</span>
+          </summary>
+          <dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 px-6 pb-5 text-sm">
+            <div class="flex justify-between border-b border-stone-100 pb-2"><dt class="text-stone-500">Pack size</dt><dd class="font-bold">{{ product.unit_label }}</dd></div>
+            <div class="flex justify-between border-b border-stone-100 pb-2"><dt class="text-stone-500">Weight</dt><dd class="font-bold">{{ product.weight_grams }} g</dd></div>
+            <div class="flex justify-between border-b border-stone-100 pb-2"><dt class="text-stone-500">Source</dt><dd class="font-bold">{{ product.farmer_or_fpo_name }}</dd></div>
+            <div class="flex justify-between border-b border-stone-100 pb-2"><dt class="text-stone-500">Storage</dt><dd class="max-w-[220px] text-right">{{ product.storage_instructions }}</dd></div>
+          </dl>
+        </details>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="rounded-[14px] border border-[#dde5df] bg-[#fffdf8] p-5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#8d4a35]">Verified seller</div>
+          <div class="mt-2 font-bold text-stone-900">{{ product.vendor.business_name }}</div>
+          <div class="mt-1 text-xs text-stone-500">{{ product.vendor.location_label }}</div>
+          <a href="{% url 'vendors:public_store' product.vendor.slug %}" class="mt-3 inline-block text-xs font-bold text-[#17372e] hover:underline">Visit seller store →</a>
+        </div>
+        <div class="rounded-[14px] border border-[#dde5df] bg-[#fffdf8] p-5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#8d4a35]">Customer rating</div>
+          <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ product.avg_rating|default:"New" }} <span class="text-base text-[#dda647]">★</span></div>
+          <div class="mt-1 text-xs text-stone-500">{{ product.review_count }} verified review{{ product.review_count|pluralize }}</div>
+        </div>
+        <div class="rounded-[14px] border border-[#dde5df] bg-[#fffdf8] p-5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#8d4a35]">Buyer assurance</div>
+          <div class="mt-2 text-sm font-bold text-[#17372e]">COD &amp; traceable origin</div>
+          <div class="mt-1 text-xs text-stone-500">Batch, source, FSSAI and expiry information shown above</div>
+        </div>
+      </div>
+
+      <!-- Customer Reviews Section -->
+      <div id="reviews" class="bg-white rounded-[14px] border border-[#dde5df] p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 class="font-display text-xl font-bold text-stone-900">Customer Reviews</h2>
+          <span class="text-sm font-bold text-emerald-800">{{ product.avg_rating }} ★ average ({{ product.review_count }})</span>
+        </div>
+
+        {% if product.review_count > 0 %}
+          <div class="grid sm:grid-cols-2 gap-6 items-center pb-5 border-b border-stone-100">
+            <div class="space-y-1.5">
+              {% for bar in rating_bars %}
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="w-6 font-semibold">{{ bar.star }}★</span>
+                  <div class="flex-1 h-2 rounded-full bg-stone-100 overflow-hidden">
+                    <div class="h-full bg-[#dda647] rounded-full" style="width: {{ bar.percent }}%"></div>
+                  </div>
+                  <span class="w-7 text-right text-stone-500">{{ bar.count }}</span>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="text-xs text-stone-600 bg-cream rounded-2xl p-4">
+              Every review helps fellow PureEcoMart families trust authentic farm-direct produce. Verified buyers earn the <strong class="text-emerald-700">✓ Verified Buyer</strong> badge.
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Review List -->
+        <div class="space-y-4">
+          {% for r in reviews %}
+            <div class="border-b border-stone-100 pb-4 last:border-0">
+              <div class="flex items-center gap-2 text-xs mb-1">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white font-bold">{{ r.rating }} ★</span>
+                <span class="font-bold text-stone-900">{{ r.title }}</span>
+                {% if r.is_verified_purchase %}
+                  <span class="text-emerald-700 font-semibold">✓ Verified Buyer</span>
+                {% endif %}
+              </div>
+              <p class="text-sm text-stone-700">{{ r.comment }}</p>
+              <div class="text-[11px] text-stone-400 mt-1">{{ r.user.display_name }} • {{ r.created_at|date:"d M Y" }}</div>
+            </div>
+          {% empty %}
+            <p class="text-sm text-stone-500">No reviews yet. Be the first to review this harvest!</p>
+          {% endfor %}
+        </div>
+
+        <!-- Write Review Form -->
+        {% if user.is_authenticated %}
+          <form action="{% url 'storefront:add_review' product.slug %}" method="post" class="pt-4 border-t border-stone-100 space-y-3">
+            {% csrf_token %}
+            <h3 class="font-bold text-sm text-stone-900">{% if user_review %}Update Your Review{% else %}Write a Review{% endif %}</h3>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <select name="rating" class="text-sm">
+                <option value="5">5 ★ — Pure &amp; Excellent</option>
+                <option value="4">4 ★ — Very Good</option>
+                <option value="3">3 ★ — Good</option>
+                <option value="2">2 ★ — Average</option>
+                <option value="1">1 ★ — Needs Improvement</option>
+              </select>
+              <input type="text" name="title" placeholder="Short headline (e.g. Authentic aroma!)" class="sm:col-span-2 text-sm" value="{{ user_review.title|default:'' }}" />
+            </div>
+            <textarea name="comment" rows="3" required placeholder="Share freshness, packaging, taste, and quality feedback...">{{ user_review.comment|default:'' }}</textarea>
+            <button type="submit" class="px-5 py-2.5 rounded-[8px] bg-[#17372e] hover:bg-[#245647] text-white text-sm font-bold transition">
+              Post Review
+            </button>
+          </form>
+        {% else %}
+          <p class="text-sm text-stone-600 pt-2">
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="font-bold text-forest-800 hover:underline">Login</a> to share your review.
+          </p>
+        {% endif %}
+      </div>
+    </section>
+
+  <!-- Related Products -->
+  {% if related_products %}
+    <section class="mt-14">
+      <h2 class="font-display text-2xl font-bold text-stone-900 mb-5">You May Also Like</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {% for rp in related_products %}
+          {% include "partials/product_card.html" with product=rp %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

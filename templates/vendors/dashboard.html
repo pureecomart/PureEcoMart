@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Seller Hub — {{ vendor.business_name }} | PureEcoMart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-6">
+  <!-- Header & Nav -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="text-xs font-bold uppercase tracking-wider text-forest-700">
+        PureEcoMart Seller Hub •
+        {% if vendor.is_in_zero_commission_promo %}
+          <span class="text-emerald-700">0% Commission Launch Promo ({{ vendor.free_orders_remaining }} of {{ vendor.free_commission_orders_limit }} free orders left)</span>
+        {% else %}
+          {{ vendor.commission_percent }}% Standard Commission
+        {% endif %}
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-stone-900">{{ vendor.business_name }}</h1>
+      <p class="text-xs text-stone-500">📍 Pickup Hub: {{ vendor.district }}, {{ vendor.state }} ({{ vendor.pincode }})</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'vendors:products' %}" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-xs font-bold hover:bg-stone-50">My Products</a>
+      <a href="{% url 'vendors:orders' %}" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-xs font-bold hover:bg-stone-50">Orders &amp; Pickups</a>
+      {% if vendor.is_approved %}
+        <a href="{% url 'vendors:product_create' %}" class="px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-bold hover:bg-forest-700">+ Add Organic Product</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if vendor.is_in_zero_commission_promo %}
+    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div class="text-forest-900">
+        <strong>🎉 0% Commission Launch Offer Active!</strong>
+        You've used <strong>{{ vendor.valid_orders_count }}</strong> of <strong>{{ vendor.free_commission_orders_limit }}</strong> zero-commission orders.
+        <span class="text-stone-600">Standard {{ vendor.commission_percent }}% commission applies only after order #{{ vendor.free_commission_orders_limit }}.</span>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-bold shrink-0">{{ vendor.free_orders_remaining }} Free Orders Left</span>
+    </div>
+  {% endif %}
+
+  {% if vendor.approval_status != 'approved' %}
+    <div class="p-6 rounded-3xl border {% if vendor.approval_status == 'pending' %}bg-amber-50 border-amber-300 text-amber-950{% else %}bg-rose-50 border-rose-300 text-rose-950{% endif %} space-y-1">
+      <div class="font-bold text-lg">
+        {% if vendor.approval_status == 'pending' %}⏳ Account Pending PureEcoMart Organic Quality Approval
+        {% elif vendor.approval_status == 'rejected' %}✗ Application Rejected
+        {% else %}⚠ Account Suspended{% endif %}
+      </div>
+      <p class="text-sm">
+        {% if vendor.approval_status == 'pending' %}
+          Our Quality Gate team is reviewing your FSSAI, organic verification documents, and farm pickup pincode ({{ vendor.pincode }}). Once approved by PureEcoMart Admin, you can list products live!
+        {% else %}
+          {{ vendor.rejection_reason|default:"Please contact support@pureecomart.com to update your compliance documents." }}
+        {% endif %}
+      </p>
+    </div>
+  {% endif %}
+
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white rounded-2xl border border-stone-200 p-5">
+      <div class="text-xs text-stone-500 font-semibold">Live Products</div>
+      <div class="text-3xl font-display font-bold text-forest-900 mt-1">{{ stats.approved_products }}</div>
+      <div class="text-[11px] text-amber-700 mt-0.5">{{ stats.pending_products }} awaiting Admin check</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-stone-200 p-5">
+      <div class="text-xs text-stone-500 font-semibold">Orders Awaiting Pack</div>
+      <div class="text-3xl font-display font-bold text-amber-700 mt-1">{{ stats.awaiting_pack }}</div>
+      <div class="text-[11px] text-stone-500 mt-0.5">{{ stats.total_orders }} total sub-orders</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-stone-200 p-5">
+      <div class="text-xs text-stone-500 font-semibold">Gross Sales (INR)</div>
+      <div class="text-3xl font-display font-bold text-stone-900 mt-1">₹{{ stats.gross_sales|floatformat:0|intcomma }}</div>
+      <div class="text-[11px] text-emerald-700 mt-0.5">{{ stats.delivered_orders }} delivered</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-stone-200 p-5">
+      <div class="text-xs text-stone-500 font-semibold">Pending Bank Payout</div>
+      <div class="text-3xl font-display font-bold text-emerald-700 mt-1">₹{{ stats.pending_payout|floatformat:0|intcomma }}</div>
+      <div class="text-[11px] text-stone-500 mt-0.5">Net earned: ₹{{ stats.net_earnings|floatformat:0|intcomma }}</div>
+    </div>
+  </div>
+
+  <!-- Recent Sub-Orders -->
+  <div class="bg-white rounded-3xl border border-stone-200 p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-bold text-stone-900">Recent Sub-Orders for Pickup</h2>
+      <a href="{% url 'vendors:orders' %}" class="text-xs font-bold text-forest-800 hover:underline">Manage All →</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs uppercase text-stone-500 border-b border-stone-200">
+          <tr><th class="pb-2.5 pr-4">Sub-Order</th><th class="pb-2.5 pr-4">Destination</th><th class="pb-2.5 pr-4">Amount</th><th class="pb-2.5 pr-4">Status</th><th class="pb-2.5">Courier</th></tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          {% for vo in recent_orders %}
+            <tr>
+              <td class="py-3 pr-4 font-mono font-bold text-forest-900 text-xs">{{ vo.sub_order_number }}</td>
+              <td class="py-3 pr-4 text-xs text-stone-600">{{ vo.parent_order.ship_city }}, {{ vo.parent_order.ship_state }}</td>
+              <td class="py-3 pr-4 font-bold">₹{{ vo.subtotal|floatformat:0|intcomma }}</td>
+              <td class="py-3 pr-4"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[11px] font-bold">{{ vo.get_status_display }}</span></td>
+              <td class="py-3 text-xs text-stone-600">{% if vo.awb_number %}{{ vo.get_courier_partner_display }} ({{ vo.awb_number }}){% else %}Awaiting PureEcoMart AWB{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="py-6 text-center text-stone-500 text-sm">No orders yet — once customers order your products, they'll appear here!</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

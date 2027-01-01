@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Approve Vendors & FPOs | PureEcoMart Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <a href="{% url 'storefront_admin:dashboard' %}" class="text-xs font-semibold text-forest-800 hover:underline">← Back to Admin Hub</a>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Vendor &amp; FPO Organic Approval Gate</h1>
+    </div>
+    <form method="get"><select name="status" onchange="this.form.submit()" class="!py-2 !text-xs font-semibold"><option value="">All Statuses</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
+  </div>
+
+  <div class="space-y-4">
+    {% for v in vendors %}
+      <div class="bg-white rounded-3xl border border-stone-200 p-6 flex flex-wrap items-start justify-between gap-5 shadow-sm">
+        <div class="space-y-1.5 max-w-2xl text-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-bold text-lg text-stone-900">{{ v.business_name }}</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
+              {% if v.approval_status == 'approved' %}bg-emerald-100 text-emerald-800
+              {% elif v.approval_status == 'pending' %}bg-amber-100 text-amber-900
+              {% else %}bg-rose-100 text-rose-800{% endif %}">
+              {{ v.get_approval_status_display }}
+            </span>
+          </div>
+          <div class="text-xs text-stone-600">{{ v.get_vendor_type_display }} • Owner: <strong>{{ v.owner_name }}</strong> • {{ v.farmers_count }} Farmers</div>
+          <div class="text-xs text-stone-600">📍 Pickup: {{ v.pickup_address }}, {{ v.district }}, {{ v.state }} — <strong>{{ v.pincode }}</strong></div>
+          <div class="text-xs text-stone-600">Certification: <strong>{{ v.get_organic_cert_type_display }}</strong> {% if v.organic_cert_number %}({{ v.organic_cert_number }}){% endif %} • FSSAI: <strong>{{ v.fssai_number|default:"Not provided" }}</strong></div>
+          <div class="text-xs text-emerald-800 font-semibold">
+            Promo Tracker: {{ v.valid_orders_count }} / {{ v.free_commission_orders_limit }} orders used •
+            {% if v.is_in_zero_commission_promo %}Currently <strong>0% fee</strong> ({{ v.free_orders_remaining }} free left){% else %}Currently <strong>{{ v.commission_percent }}% fee</strong>{% endif %}
+          </div>
+          <div class="text-xs text-stone-500">Contact: {{ v.phone }} • {{ v.email }}</div>
+        </div>
+
+        <form method="post" action="{% url 'storefront_admin:vendor_action' v.id %}" class="space-y-2 min-w-[260px]">
+          {% csrf_token %}
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="font-bold text-stone-600 block mb-0.5">0% Free Orders</label>
+              <input type="number" min="0" name="free_commission_orders_limit" value="{{ v.free_commission_orders_limit }}" class="!py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-600 block mb-0.5">Fee % After</label>
+              <input type="number" step="0.5" min="0" name="commission_percent" value="{{ v.commission_percent }}" class="!py-1.5 text-xs" />
+            </div>
+          </div>
+          <input type="text" name="reason" placeholder="Rejection note (if rejecting)" class="!py-1.5 !text-xs" />
+          <div class="flex gap-2">
+            <button name="action" value="approve" class="flex-1 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Approve</button>
+            <button name="action" value="reject" class="flex-1 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">Reject</button>
+            <button name="action" value="suspend" class="px-3 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">Suspend</button>
+          </div>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
